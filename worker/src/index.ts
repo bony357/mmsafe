@@ -1,6 +1,6 @@
 // Backend panelu admina MMSafe (Cloudflare Worker).
 // Sprawdza hasło, wydaje krótkotrwałą sesję i zapisuje zmiany karuzeli promocji
-// jako jeden commit w repozytorium GitHub. Token GitHub nigdy nie trafia do przeglądarki.
+// oraz godzin otwarcia jako commity w repozytorium GitHub. Token GitHub nigdy nie trafia do przeglądarki.
 
 interface RateLimit {
   limit(opts: { key: string }): Promise<{ success: boolean }>;
@@ -18,6 +18,7 @@ export interface Env {
 }
 
 const DATA_PATH = 'src/content/promocje.json';
+const HOURS_PATH = 'src/content/godziny.json';
 const IMG_DIR = 'src/assets/promo';
 const SESSION_TTL = 8 * 60 * 60; // 8 h
 const MAX_SLIDES = 10;
@@ -76,6 +77,12 @@ export default {
       } else if (req.method === 'POST' && url.pathname === '/save') {
         await requireSession(req, env);
         body = await save(req, env);
+      } else if (req.method === 'GET' && url.pathname === '/hours') {
+        await requireSession(req, env);
+        body = await getHours(env);
+      } else if (req.method === 'POST' && url.pathname === '/hours') {
+        await requireSession(req, env);
+        body = await saveHours(req, env);
       } else throw new HttpError(404, 'Nie znaleziono.');
 
       return json(body, 200, cors);
@@ -386,4 +393,64 @@ async function save(req: Request, env: Env) {
   });
 
   return { ok: true, changed: true, sha: dataBlob.sha, slides };
+}
+
+// ───────────── Godziny otwarcia ─────────────
+
+interface Day {
+  closed: boolean;
+  opens: string;
+  closes: string;
+}
+
+const DAY_LABELS = ['Poniedziałek', 'Wtorek', 'Środa', 'Czwartek', 'Piątek', 'Sobota', 'Niedziela'];
+const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+const MAX_NOTE = 160;
+
+async function getHours(env: Env) {
+  const file = await gh<{ content: string; sha: string }>(env, `/contents/${HOURS_PATH}?ref=${branch(env)}`);
+  const data = JSON.parse(decodeBase64Utf8(file.content)) as { days: Day[]; note?: string };
+  return { days: data.days, note: data.note ?? '', sha: file.sha };
+}
+
+function encodeBase64Utf8(s: string): string {
+  let bin = '';
+  for (const b of enc.encode(s)) bin += String.fromCharCode(b);
+  return btoa(bin);
+}
+
+async function saveHours(req: Request, env: Env) {
+  const body = (await readJson(req, 10_000)) as { sha?: unknown; days?: unknown; note?: unknown };
+  if (typeof body.sha !== 'string' || !Array.isArray(body.days) || body.days.length !== 7) {
+    throw new HttpError(400, 'Niepoprawne dane.');
+  }
+  const days: Day[] = body.days.map((raw: unknown, i: number) => {
+    const d = (raw ?? {}) as Record<string, unknown>;
+    if (d.closed === true) return { closed: true, opens: '', closes: '' };
+    const { opens, closes } = d;
+    if (typeof opens !== 'string' || typeof closes !== 'string' || !TIME.test(opens) || !TIME.test(closes)) {
+      throw new HttpError(400, `${DAY_LABELS[i]}: podaj godziny w formacie GG:MM.`);
+    }
+    if (opens >= closes) throw new HttpError(400, `${DAY_LABELS[i]}: godzina zamknięcia musi być późniejsza niż otwarcia.`);
+    return { closed: false, opens, closes };
+  });
+  const note = str(body.note ?? '', 'Dodatkowa informacja', MAX_NOTE, false).replace(/\s+/g, ' ');
+
+  const current = await gh<{ content: string; sha: string }>(env, `/contents/${HOURS_PATH}?ref=${branch(env)}`);
+  if (current.sha !== body.sha) throw new HttpError(409, 'Godziny zostały w międzyczasie zmienione. Odśwież stronę.');
+  const content = JSON.stringify({ days, note }, null, 2) + '\n';
+  if (decodeBase64Utf8(current.content) === content) return { ok: true, changed: false, days, note, sha: current.sha };
+
+  // Contents API też odrzuci zapis (409), gdyby plik zmienił się w ułamku sekundy pomiędzy.
+  const res = await gh<{ content: { sha: string } }>(env, `/contents/${HOURS_PATH}`, {
+    method: 'PUT',
+    body: JSON.stringify({
+      message: 'Aktualizacja godzin otwarcia (panel admina)',
+      content: encodeBase64Utf8(content),
+      sha: body.sha,
+      branch: branch(env),
+      author: { name: 'Panel MMSafe', email: 'panel@mmsafe.invalid' },
+    }),
+  });
+  return { ok: true, changed: true, days, note, sha: res.content.sha };
 }

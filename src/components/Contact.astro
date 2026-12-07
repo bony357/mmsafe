@@ -2,6 +2,8 @@
 import { Image } from 'astro:assets';
 import logo from '../assets/logo_long_trim.jpg';
 import { company, contactTopics } from '../data/site';
+import { hours } from '../data/hours-data';
+import { hoursLines } from '../data/hours';
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 ---
 <section id="kontakt" class="contact">
@@ -18,7 +20,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
           <a href={company.phoneHref} class="line strong"><span class="ms" aria-hidden="true">call</span>{company.phone}</a>
           <a href={`mailto:${company.email}`} class="line strong"><span class="ms" aria-hidden="true">mail</span>{company.email}</a>
           <address class="line"><span class="ms" aria-hidden="true">location_on</span><span>{company.street}<br>{company.postalCode} {company.city}</span></address>
-          <div class="line"><span class="ms" aria-hidden="true">schedule</span><span>Pon. 12:00–20:00<br>Wt.–pt. 9:00–20:00<br>Sob.–niedz. nieczynne</span></div>
+          <div class="line"><span class="ms" aria-hidden="true">schedule</span><span>{hoursLines(hours.days).map((l, i) => <>{i > 0 && <br>}{l}</>)}{hours.note && <span class="hours-note">{hours.note}</span>}</span></div>
         </div>
         <iframe title="Mapa dojazdu – MMSafe Ubezpieczenia" src={company.mapEmbed} loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
       </div>
@@ -70,6 +72,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
   .line{display:flex;gap:12px;align-items:flex-start;color:#55536e;font-size:15px;line-height:1.5;font-style:normal}
   .line.strong{align-items:center;color:#26244f;font-weight:600;font-size:16px;line-height:normal}
   .line .ms{font-size:22px;color:#a8843f}
+  .hours-note{display:block;margin-top:6px;color:#a8843f;font-weight:600}
   iframe{border:0;width:100%;flex:1;min-height:280px;display:block;filter:saturate(.7)}
   .form-card{padding:32px;display:flex;flex-direction:column;gap:18px}
   h3{margin:0;font-family:'Playfair Display',serif;font-weight:600;font-size:24px;color:#26244f;margin-bottom:10px}

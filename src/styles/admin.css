@@ -70,3 +70,27 @@
   .admin dialog form{padding:20px}
 }
 .admin label.btn{flex-direction:row;font-size:15px;letter-spacing:normal;text-transform:none;color:#26244f}
+
+/* Godziny otwarcia */
+.admin .hours{margin-top:56px;padding-top:32px;border-top:1px solid #ddd8cc}
+.admin .hours-card{background:#fff;border-left:3px solid #b8913f;padding:20px 24px;display:flex;flex-direction:column;gap:18px}
+.admin .hours-rows{display:flex;flex-direction:column}
+.admin .hours-row{display:grid;grid-template-columns:150px 110px 1fr;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid #f1eee6}
+.admin .hours-row .day{font-weight:600;color:#26244f}
+.admin .hours-row.closed .times{opacity:.35}
+.admin .hours .toggle{flex-direction:row;align-items:center;gap:8px;font-size:14px;letter-spacing:normal;text-transform:none;font-weight:500;color:#55536e;cursor:pointer}
+.admin .hours .toggle input{width:18px;height:18px;padding:0;accent-color:#b8913f;cursor:pointer}
+.admin .hours .times{display:flex;align-items:center;gap:8px;color:#6b6985}
+.admin .hours .times input{padding:8px 10px;width:auto}
+.admin .hours-preview{background:#f6f3ec;padding:14px 16px}
+.admin .hours-preview .label{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#6b6985}
+.admin .hours-preview p{margin:6px 0 0;color:#26244f;line-height:1.6}
+.admin .hours-preview strong{color:#a8843f}
+.admin .hours-foot{display:flex;justify-content:flex-end;align-items:center;gap:12px;flex-wrap:wrap}
+.admin .hours-foot span{margin-right:auto}
+.admin .hours-card.dirty .hours-foot span{color:#a8843f;font-weight:600}
+@media (max-width:640px){
+  .admin .hours-card{padding:16px}
+  .admin .hours-row{grid-template-columns:1fr auto;gap:8px}
+  .admin .hours .times{grid-column:1/-1}
+}

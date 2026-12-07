@@ -1,5 +1,7 @@
-// Panel admina karuzeli promocji. Rozmawia wyłącznie z Workerem (PUBLIC_ADMIN_API_URL).
+// Panel admina: karuzela promocji i godziny otwarcia. Rozmawia wyłącznie z Workerem (PUBLIC_ADMIN_API_URL).
 // Wszystkie teksty wstawiamy przez textContent – bez innerHTML.
+
+import { DAY_NAMES, hoursLines, type Day } from '../data/hours';
 
 interface Slide {
   id: string;
@@ -103,7 +105,7 @@ export function initAdmin(root: HTMLElement) {
     savebar.classList.toggle('dirty', v);
     saveBtn.disabled = !v || saving;
     $<HTMLButtonElement>('discard').disabled = !v || saving;
-    if (v) saveStatus.textContent = 'Masz niezapisane zmiany.';
+    if (v) saveStatus.textContent = 'Masz niezapisane zmiany w promocjach.';
   }
 
   const imageSrc = (s: Slide) =>
@@ -262,9 +264,12 @@ export function initAdmin(root: HTMLElement) {
   $('editor-close').addEventListener('click', closeEditor);
   $('editor-cancel').addEventListener('click', closeEditor);
 
+  const hours = initHours(request);
+
   // ───────── Wczytywanie i zapis ─────────
   async function load() {
     show('loading');
+    hours.load();
     try {
       const data = await request<{ slides: Slide[]; sha: string }>('/slides');
       slides = data.slides;
@@ -339,14 +344,15 @@ export function initAdmin(root: HTMLElement) {
   });
 
   logoutBtn.addEventListener('click', () => {
-    if (dirty && !confirm('Masz niezapisane zmiany. Wylogować mimo to?')) return;
+    if ((dirty || hours.dirty()) && !confirm('Masz niezapisane zmiany. Wylogować mimo to?')) return;
     storage.clear();
     setDirty(false);
+    hours.reset();
     show('login');
   });
 
   addEventListener('beforeunload', (e) => {
-    if (dirty) e.preventDefault();
+    if (dirty || hours.dirty()) e.preventDefault();
   });
   $('add').addEventListener('click', () => openEditor(null));
 
@@ -354,4 +360,168 @@ export function initAdmin(root: HTMLElement) {
   if (!api) show('config');
   else if (memoryToken) load();
   else show('login');
+}
+
+// ───────── Godziny otwarcia ─────────
+
+type Request = <T>(path: string, init?: RequestInit) => Promise<T>;
+
+function initHours(request: Request) {
+  const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+  const form = $<HTMLFormElement>('hours-form');
+  const rowsEl = $('hours-rows');
+  const noteInput = form.elements.namedItem('note') as HTMLInputElement;
+  const preview = $('hours-preview');
+  const error = $('hours-error');
+  const status = $('hours-status');
+  const saveBtn = $<HTMLButtonElement>('hours-save');
+  const loadError = $('hours-load-error');
+
+  let sha = '';
+  let saved = '';
+  let saving = false;
+  const rows: { open: HTMLInputElement; opens: HTMLInputElement; closes: HTMLInputElement }[] = [];
+
+  // Wiersze tabeli: dzień, „otwarte”, od, do.
+  DAY_NAMES.forEach((name, i) => {
+    const row = document.createElement('div');
+    row.className = 'hours-row';
+    const day = document.createElement('span');
+    day.className = 'day';
+    day.textContent = name;
+    const toggle = document.createElement('label');
+    toggle.className = 'toggle';
+    const open = document.createElement('input');
+    open.type = 'checkbox';
+    open.setAttribute('aria-label', `${name} – otwarte`);
+    toggle.append(open, 'otwarte');
+    const time = (label: string) => {
+      const t = document.createElement('input');
+      t.type = 'time';
+      t.step = '300';
+      t.setAttribute('aria-label', `${name} – ${label}`);
+      return t;
+    };
+    const opens = time('otwarcie');
+    const closes = time('zamknięcie');
+    const times = document.createElement('span');
+    times.className = 'times';
+    const dash = document.createElement('span');
+    dash.textContent = '–';
+    dash.setAttribute('aria-hidden', 'true');
+    times.append(opens, dash, closes);
+    row.append(day, toggle, times);
+    rowsEl.append(row);
+    rows[i] = { open, opens, closes };
+    open.addEventListener('change', () => {
+      if (open.checked && !opens.value) opens.value = '09:00';
+      if (open.checked && !closes.value) closes.value = '17:00';
+    });
+  });
+
+  const read = (): { days: Day[]; note: string } => ({
+    days: rows.map(({ open, opens, closes }) =>
+      open.checked ? { closed: false, opens: opens.value, closes: closes.value } : { closed: true, opens: '', closes: '' },
+    ),
+    note: noteInput.value.trim(),
+  });
+
+  function fill(days: Day[], note: string) {
+    days.forEach((d, i) => {
+      rows[i].open.checked = !d.closed;
+      rows[i].opens.value = d.opens;
+      rows[i].closes.value = d.closes;
+    });
+    noteInput.value = note;
+    saved = JSON.stringify(read());
+    refresh();
+  }
+
+  function validate(days: Day[]): string {
+    for (const [i, d] of days.entries()) {
+      if (d.closed) continue;
+      if (!d.opens || !d.closes) return `${DAY_NAMES[i]}: wpisz godzinę otwarcia i zamknięcia.`;
+      if (d.opens >= d.closes) return `${DAY_NAMES[i]}: godzina zamknięcia musi być późniejsza niż otwarcia.`;
+    }
+    return '';
+  }
+
+  const isDirty = () => !!sha && JSON.stringify(read()) !== saved;
+
+  function refresh() {
+    const { days, note } = read();
+    rows.forEach(({ open, opens, closes }) => {
+      opens.disabled = closes.disabled = !open.checked;
+      opens.closest('.hours-row')!.classList.toggle('closed', !open.checked);
+    });
+    const problem = validate(days);
+    preview.replaceChildren();
+    if (!problem) {
+      hoursLines(days).forEach((l, i) => preview.append(...(i ? [document.createElement('br')] : []), l));
+      if (note) {
+        const n = document.createElement('strong');
+        n.textContent = note;
+        preview.append(document.createElement('br'), n);
+      }
+    }
+    error.textContent = problem;
+    const dirty = isDirty();
+    saveBtn.disabled = !dirty || saving || !!problem;
+    form.classList.toggle('dirty', dirty);
+    if (dirty) status.textContent = 'Masz niezapisane zmiany w godzinach.';
+    else if (status.textContent === 'Masz niezapisane zmiany w godzinach.') status.textContent = '';
+  }
+
+  form.addEventListener('input', refresh);
+  form.addEventListener('change', refresh);
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const data = read();
+    if (validate(data.days) || !isDirty() || saving) return;
+    saving = true;
+    saveBtn.disabled = true;
+    status.textContent = 'Zapisywanie…';
+    try {
+      const res = await request<{ days: Day[]; note: string; sha: string; changed: boolean }>('/hours', {
+        method: 'POST',
+        body: JSON.stringify({ sha, ...data }),
+      });
+      sha = res.sha;
+      saving = false;
+      fill(res.days, res.note);
+      status.textContent = res.changed
+        ? 'Zapisano ✓ Zmiany pojawią się na stronie za ok. 1–2 minuty.'
+        : 'Brak zmian do zapisania.';
+    } catch (err) {
+      saving = false;
+      refresh();
+      status.textContent = err instanceof Error ? err.message : 'Nie udało się zapisać godzin.';
+    }
+  });
+
+  return {
+    dirty: isDirty,
+    reset() {
+      sha = '';
+      saved = '';
+      status.textContent = '';
+    },
+    async load() {
+      if (isDirty()) return; // nie nadpisujemy niezapisanych godzin przy „Cofnij zmiany” w promocjach
+      form.hidden = true;
+      status.textContent = '';
+      loadError.textContent = '';
+      try {
+        const res = await request<{ days: Day[]; note: string; sha: string }>('/hours');
+        sha = res.sha;
+        fill(res.days, res.note);
+        form.hidden = false;
+      } catch (err) {
+        form.hidden = true;
+        loadError.textContent =
+          err instanceof Error ? `Nie udało się wczytać godzin: ${err.message}` : 'Nie udało się wczytać godzin.';
+      }
+    },
+  };
 }

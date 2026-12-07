@@ -3,6 +3,8 @@ import '../styles/global.css';
 import { getImage } from 'astro:assets';
 import ogSrc from '../assets/og.jpg';
 import { company } from '../data/site';
+import { hours } from '../data/hours-data';
+import { hoursJsonLd } from '../data/hours';
 
 interface Props {
   title: string;
@@ -49,10 +51,7 @@ const jsonLd = {
     addressCountry: 'PL',
   },
   areaServed: company.areaServed.map((name) => ({ '@type': 'City', name })),
-  openingHoursSpecification: [
-    { '@type': 'OpeningHoursSpecification', dayOfWeek: 'Monday', opens: '12:00', closes: '20:00' },
-    { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '09:00', closes: '20:00' },
-  ],
+  openingHoursSpecification: hoursJsonLd(hours.days),
   priceRange: 'Bezpłatna wycena',
 };
 ---

@@ -5,21 +5,21 @@ const apiUrl = (import.meta.env.PUBLIC_ADMIN_API_URL ?? '').replace(/\/$/, '');
 const siteUrl = import.meta.env.BASE_URL;
 ---
 <Base
-  title="Panel promocji – MMSafe"
+  title="Panel strony – MMSafe"
   description="Panel administracyjny"
   noindex
-  icons={['add', 'arrow_downward', 'arrow_upward', 'close', 'delete', 'edit', 'logout', 'upload']}
+  icons={['add', 'arrow_downward', 'arrow_upward', 'close', 'delete', 'edit', 'logout', 'save', 'upload']}
 >
   <div class="admin" id="admin" data-api={apiUrl} data-site={siteUrl}>
     <header class="bar">
-      <a href={siteUrl} class="brand">MMSafe <span>· panel promocji</span></a>
+      <a href={siteUrl} class="brand">MMSafe <span>· panel strony</span></a>
       <button type="button" class="link" id="logout" hidden><span class="ms" aria-hidden="true">logout</span>Wyloguj</button>
     </header>
 
     <!-- Logowanie -->
     <section class="panel login" id="login-view" hidden>
       <h1>Zaloguj się</h1>
-      <p class="muted">Panel do edycji karuzeli „Aktualne promocje” na stronie.</p>
+      <p class="muted">Panel do edycji promocji i godzin otwarcia na stronie.</p>
       <form id="login-form">
         <label>Hasło<input type="password" name="password" autocomplete="current-password" required autofocus></label>
         <button type="submit" class="btn primary">Zaloguj</button>
@@ -38,6 +38,32 @@ const siteUrl = import.meta.env.BASE_URL;
       </div>
       <ol class="slides" id="slides"></ol>
       <p class="empty muted" id="empty" hidden>Brak promocji – sekcja „Oferta sezonowa” nie będzie widoczna na stronie.</p>
+
+      <!-- Godziny otwarcia -->
+      <section class="hours" id="hours" aria-labelledby="hours-title">
+        <div class="list-head">
+          <div>
+            <h1 id="hours-title">Godziny otwarcia</h1>
+            <p class="muted">Widoczne w sekcji „Kontakt”. Zapisują się osobno, przyciskiem pod tabelą.</p>
+          </div>
+        </div>
+        <p class="error" id="hours-load-error" role="alert"></p>
+        <form id="hours-form" class="hours-card" novalidate hidden>
+          <div class="hours-rows" id="hours-rows"></div>
+          <label class="field">Dodatkowa informacja (opcjonalnie)
+            <input name="note" maxlength="160" placeholder="np. 24.12–1.01 biuro nieczynne">
+          </label>
+          <div class="hours-preview">
+            <span class="label">Tak będzie na stronie</span>
+            <p id="hours-preview"></p>
+          </div>
+          <p class="error" id="hours-error" role="alert"></p>
+          <div class="hours-foot">
+            <span class="muted" id="hours-status" role="status"></span>
+            <button type="submit" class="btn primary" id="hours-save" disabled><span class="ms" aria-hidden="true">save</span>Zapisz godziny</button>
+          </div>
+        </form>
+      </section>
     </section>
 
     <p class="panel muted" id="config-error" hidden>Panel nie jest skonfigurowany (brak adresu API – zmienna <code>PUBLIC_ADMIN_API_URL</code>).</p>
