@@ -102,10 +102,22 @@ export function initAdmin(root: HTMLElement) {
 
   function setDirty(v: boolean) {
     dirty = v;
-    savebar.classList.toggle('dirty', v);
-    saveBtn.disabled = !v || saving;
-    $<HTMLButtonElement>('discard').disabled = !v || saving;
-    if (v) saveStatus.textContent = 'Masz niezapisane zmiany w promocjach.';
+    updateBar();
+  }
+
+  // Jeden pasek zapisu dla promocji i godzin otwarcia.
+  function updateBar() {
+    const any = dirty || hours.dirty();
+    const problem = hours.dirty() ? hours.problem() : '';
+    savebar.classList.toggle('dirty', any);
+    saveBtn.disabled = !any || saving || !!problem;
+    $<HTMLButtonElement>('discard').disabled = !any || saving;
+    if (saving) return;
+    if (problem) saveStatus.textContent = 'Popraw godziny otwarcia, aby zapisać.';
+    else if (any) saveStatus.textContent = 'Masz niezapisane zmiany.';
+    else if (saveStatus.textContent === 'Masz niezapisane zmiany.' || saveStatus.textContent === 'Popraw godziny otwarcia, aby zapisać.') {
+      saveStatus.textContent = '';
+    }
   }
 
   const imageSrc = (s: Slide) =>
@@ -264,12 +276,12 @@ export function initAdmin(root: HTMLElement) {
   $('editor-close').addEventListener('click', closeEditor);
   $('editor-cancel').addEventListener('click', closeEditor);
 
-  const hours = initHours(request);
+  const hours = initHours(request, () => updateBar());
 
   // ───────── Wczytywanie i zapis ─────────
   async function load() {
     show('loading');
-    hours.load();
+    void hours.load();
     try {
       const data = await request<{ slides: Slide[]; sha: string }>('/slides');
       slides = data.slides;
@@ -286,36 +298,52 @@ export function initAdmin(root: HTMLElement) {
   }
 
   saveBtn.addEventListener('click', async () => {
-    if (!dirty || saving) return;
+    if ((!dirty && !hours.dirty()) || saving || (hours.dirty() && hours.problem())) return;
     saving = true;
-    saveBtn.disabled = true;
+    updateBar();
     saveStatus.textContent = 'Zapisywanie…';
+    let changed = false;
+    try {
+      if (dirty) changed = (await saveSlides()) || changed;
+    } catch (e) {
+      return fail('Promocje', e);
+    }
+    try {
+      if (hours.dirty()) changed = (await hours.save()) || changed;
+    } catch (e) {
+      return fail('Godziny otwarcia', e);
+    }
+    saving = false;
+    updateBar();
+    saveStatus.textContent = changed
+      ? 'Zapisano ✓ Zmiany pojawią się na stronie za ok. 1–2 minuty.'
+      : 'Brak zmian do zapisania.';
+  });
+
+  function fail(what: string, e: unknown) {
+    saving = false;
+    updateBar();
+    saveStatus.textContent = `${what}: ${e instanceof Error ? e.message : 'nie udało się zapisać.'}`;
+  }
+
+  async function saveSlides(): Promise<boolean> {
     const used = new Set(slides.filter((s) => s.image.startsWith('upload:')).map((s) => s.image.slice(7)));
     const payload = {
       sha,
       slides,
       uploads: Object.fromEntries([...uploads].filter(([k]) => used.has(k))),
     };
-    try {
-      const res = await request<{ sha: string; slides: Slide[]; changed: boolean }>('/save', {
-        method: 'POST',
-        body: JSON.stringify(payload),
-      });
-      slides = res.slides;
-      sha = res.sha;
-      uploads.clear();
-      saving = false;
-      setDirty(false);
-      render();
-      saveStatus.textContent = res.changed
-        ? 'Zapisano ✓ Zmiany pojawią się na stronie za ok. 1–2 minuty.'
-        : 'Brak zmian do zapisania.';
-    } catch (e) {
-      saving = false;
-      setDirty(true);
-      saveStatus.textContent = e instanceof Error ? e.message : 'Nie udało się zapisać.';
-    }
-  });
+    const res = await request<{ sha: string; slides: Slide[]; changed: boolean }>('/save', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+    slides = res.slides;
+    sha = res.sha;
+    uploads.clear();
+    dirty = false;
+    render();
+    return res.changed;
+  }
 
   $('discard').addEventListener('click', () => {
     if (confirm('Cofnąć wszystkie niezapisane zmiany?')) load();
@@ -366,20 +394,17 @@ export function initAdmin(root: HTMLElement) {
 
 type Request = <T>(path: string, init?: RequestInit) => Promise<T>;
 
-function initHours(request: Request) {
+function initHours(request: Request, onChange: () => void) {
   const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
   const form = $<HTMLFormElement>('hours-form');
   const rowsEl = $('hours-rows');
   const noteInput = form.elements.namedItem('note') as HTMLInputElement;
   const preview = $('hours-preview');
   const error = $('hours-error');
-  const status = $('hours-status');
-  const saveBtn = $<HTMLButtonElement>('hours-save');
   const loadError = $('hours-load-error');
 
   let sha = '';
   let saved = '';
-  let saving = false;
   const rows: { open: HTMLInputElement; opens: HTMLInputElement; closes: HTMLInputElement }[] = [];
 
   // Wiersze tabeli: dzień, „otwarte”, od, do.
@@ -465,52 +490,34 @@ function initHours(request: Request) {
       }
     }
     error.textContent = problem;
-    const dirty = isDirty();
-    saveBtn.disabled = !dirty || saving || !!problem;
-    form.classList.toggle('dirty', dirty);
-    if (dirty) status.textContent = 'Masz niezapisane zmiany w godzinach.';
-    else if (status.textContent === 'Masz niezapisane zmiany w godzinach.') status.textContent = '';
+    form.classList.toggle('dirty', isDirty());
+    onChange();
   }
 
   form.addEventListener('input', refresh);
   form.addEventListener('change', refresh);
 
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const data = read();
-    if (validate(data.days) || !isDirty() || saving) return;
-    saving = true;
-    saveBtn.disabled = true;
-    status.textContent = 'Zapisywanie…';
-    try {
-      const res = await request<{ days: Day[]; note: string; sha: string; changed: boolean }>('/hours', {
-        method: 'POST',
-        body: JSON.stringify({ sha, ...data }),
-      });
-      sha = res.sha;
-      saving = false;
-      fill(res.days, res.note);
-      status.textContent = res.changed
-        ? 'Zapisano ✓ Zmiany pojawią się na stronie za ok. 1–2 minuty.'
-        : 'Brak zmian do zapisania.';
-    } catch (err) {
-      saving = false;
-      refresh();
-      status.textContent = err instanceof Error ? err.message : 'Nie udało się zapisać godzin.';
-    }
-  });
+  form.addEventListener('submit', (e) => e.preventDefault());
 
   return {
     dirty: isDirty,
+    problem: () => validate(read().days),
+    /** Zapisuje godziny; zwraca true, jeśli coś się zmieniło na stronie. */
+    async save(): Promise<boolean> {
+      const res = await request<{ days: Day[]; note: string; sha: string; changed: boolean }>('/hours', {
+        method: 'POST',
+        body: JSON.stringify({ sha, ...read() }),
+      });
+      sha = res.sha;
+      fill(res.days, res.note);
+      return res.changed;
+    },
     reset() {
       sha = '';
       saved = '';
-      status.textContent = '';
     },
     async load() {
-      if (isDirty()) return; // nie nadpisujemy niezapisanych godzin przy „Cofnij zmiany” w promocjach
       form.hidden = true;
-      status.textContent = '';
       loadError.textContent = '';
       try {
         const res = await request<{ days: Day[]; note: string; sha: string }>('/hours');

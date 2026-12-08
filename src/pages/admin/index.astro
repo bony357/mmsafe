@@ -8,7 +8,7 @@ const siteUrl = import.meta.env.BASE_URL;
   title="Panel strony – MMSafe"
   description="Panel administracyjny"
   noindex
-  icons={['add', 'arrow_downward', 'arrow_upward', 'close', 'delete', 'edit', 'logout', 'save', 'upload']}
+  icons={['add', 'arrow_downward', 'arrow_upward', 'close', 'delete', 'edit', 'logout', 'upload']}
 >
   <div class="admin" id="admin" data-api={apiUrl} data-site={siteUrl}>
     <header class="bar">
@@ -32,7 +32,7 @@ const siteUrl = import.meta.env.BASE_URL;
       <div class="list-head">
         <div>
           <h1>Promocje w karuzeli</h1>
-          <p class="muted">Kolejność na liście = kolejność na stronie. Zmiany trafią na stronę dopiero po kliknięciu „Zapisz i opublikuj”.</p>
+          <p class="muted">Kolejność na liście = kolejność na stronie. Zmiany (także w godzinach otwarcia poniżej) trafią na stronę dopiero po kliknięciu „Zapisz i opublikuj”.</p>
         </div>
         <button type="button" class="btn" id="add"><span class="ms" aria-hidden="true">add</span>Dodaj promocję</button>
       </div>
@@ -44,7 +44,7 @@ const siteUrl = import.meta.env.BASE_URL;
         <div class="list-head">
           <div>
             <h1 id="hours-title">Godziny otwarcia</h1>
-            <p class="muted">Widoczne w sekcji „Kontakt”. Zapisują się osobno, przyciskiem pod tabelą.</p>
+            <p class="muted">Widoczne w sekcji „Kontakt”. Zmiany zapisuje ten sam przycisk „Zapisz i opublikuj” na dole ekranu.</p>
           </div>
         </div>
         <p class="error" id="hours-load-error" role="alert"></p>
@@ -58,10 +58,6 @@ const siteUrl = import.meta.env.BASE_URL;
             <p id="hours-preview"></p>
           </div>
           <p class="error" id="hours-error" role="alert"></p>
-          <div class="hours-foot">
-            <span class="muted" id="hours-status" role="status"></span>
-            <button type="submit" class="btn primary" id="hours-save" disabled><span class="ms" aria-hidden="true">save</span>Zapisz godziny</button>
-          </div>
         </form>
       </section>
     </section>

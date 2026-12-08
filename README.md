@@ -84,7 +84,7 @@ Panel działa pod adresem `https://mmsafe.pl/admin/`.
 2. Strzałki ↑ ↓ zmieniają kolejność, „Edytuj” otwiera formularz, „Usuń” kasuje promocję, „Dodaj promocję” tworzy nową.
 3. Zdjęcie jest automatycznie zmniejszane w przeglądarce (max 1600 px).
 4. **Zapisz i opublikuj** wysyła wszystkie zmiany naraz. Strona zaktualizuje się po ok. 1–2 minutach.
-5. Pod promocjami jest sekcja **Godziny otwarcia**: dla każdego dnia „otwarte” + godziny od–do, opcjonalnie dodatkowa informacja (np. przerwa świąteczna). Podgląd pokazuje, jak godziny będą wyglądać na stronie: kolejne dni o tych samych godzinach łączą się w jedną linię („Wt.–pt. 9:00–20:00”). Godziny zapisuje się osobnym przyciskiem **Zapisz godziny**. Te same dane trafiają do danych strukturalnych dla Google (`openingHoursSpecification`).
+5. Pod promocjami jest sekcja **Godziny otwarcia**: dla każdego dnia „otwarte” + godziny od–do, opcjonalnie dodatkowa informacja (np. przerwa świąteczna). Podgląd pokazuje, jak godziny będą wyglądać na stronie: kolejne dni o tych samych godzinach łączą się w jedną linię („Wt.–pt. 9:00–20:00”). Godziny zapisuje ten sam przycisk **Zapisz i opublikuj** co promocje. Te same dane trafiają do danych strukturalnych dla Google (`openingHoursSpecification`).
 
 Zmiana hasła: `cd worker && npx wrangler secret put ADMIN_PASSWORD`. Przebudowa strony nie jest potrzebna.
 Wylogowanie wszystkich sesji: ustaw nowy `SESSION_SECRET`.
