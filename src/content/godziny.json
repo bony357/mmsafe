@@ -1,12 +1,40 @@
 {
   "days": [
-    { "closed": false, "opens": "12:00", "closes": "20:00" },
-    { "closed": false, "opens": "09:00", "closes": "20:00" },
-    { "closed": false, "opens": "09:00", "closes": "20:00" },
-    { "closed": false, "opens": "09:00", "closes": "20:00" },
-    { "closed": false, "opens": "09:00", "closes": "20:00" },
-    { "closed": true, "opens": "", "closes": "" },
-    { "closed": true, "opens": "", "closes": "" }
+    {
+      "closed": false,
+      "opens": "12:00",
+      "closes": "18:00"
+    },
+    {
+      "closed": false,
+      "opens": "09:00",
+      "closes": "17:00"
+    },
+    {
+      "closed": false,
+      "opens": "09:00",
+      "closes": "17:00"
+    },
+    {
+      "closed": false,
+      "opens": "09:00",
+      "closes": "17:00"
+    },
+    {
+      "closed": false,
+      "opens": "09:00",
+      "closes": "17:00"
+    },
+    {
+      "closed": true,
+      "opens": "",
+      "closes": ""
+    },
+    {
+      "closed": true,
+      "opens": "",
+      "closes": ""
+    }
   ],
-  "note": ""
+  "note": "poza godzinami otwarcia biura oraz w weekendy możliwe zawarcie polisy ubezpieczeniowej po wcześniejszym kontakcie telefonicznym"
 }
