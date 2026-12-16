@@ -1,22 +1,18 @@
 {
   "slides": [
     {
-      "id": "zakrecona-ochrona",
-      "image": "sezon1.jpg",
-      "tag": "Rower i hulajnoga",
-      "promo": "−10% z kodem agenta",
-      "title": "Zakręcona Ochrona",
-      "text": "Kompleksowe ubezpieczenie dla właścicieli rowerów (także elektrycznych) i hulajnóg elektrycznych. Chroni sprzęt, Ciebie i Twoje finanse.",
+      "id": "daleko-od-domu",
+      "image": "promo-mxq1qw6q-nvamzlrf.jpg",
+      "tag": "PODRÓZE",
+      "promo": "-40% z kodem Agenta",
+      "title": "DALEKO OD DOMU",
+      "text": "NIE MARTW SIĘ O BEZPIECZEŃSTWO....ODPOCZYWAJ, BAW SIĘ, ZWIEDZAJ, KORZYSTAJ",
       "points": [
-        "Uszkodzenie, zniszczenie lub kradzież sprzętu",
-        "OC w trakcie jazdy i NNW",
-        "Assistance medyczny — 12 rodzajów świadczeń, cała Europa",
-        "https://eshop.unilink.pl/lr/MM61931/zakrecona-ochrona-hulajnoga-elektryczna",
-        "https://eshop.unilink.pl/lr/MM61931/zakrecona-ochrona-rower-elektryczny",
-        "https://eshop.unilink.pl/lr/MM61931/zakrecona-ochrona-rower"
+        "WYSOKA SUMA UBEZPIECZENIA",
+        "NISKIE SKŁADKI"
       ],
-      "cta": "Kup polisę online",
-      "link": "https://eshop.unilink.pl/lr/MM61931/zakrecona-ochrona-hulajnoga-elektryczna"
+      "cta": "PODRÓŻE",
+      "link": "#"
     },
     {
       "id": "moto-assistance-i-assistance-medyczny",
@@ -49,18 +45,22 @@
       "link": "https://eshop.unilink.pl/lr/MM61931/Turystyczne"
     },
     {
-      "id": "daleko-od-domu",
-      "image": "promo-mxq1qw6q-nvamzlrf.jpg",
-      "tag": "PODRÓZE",
-      "promo": "-40% z kodem Agenta",
-      "title": "DALEKO OD DOMU",
-      "text": "NIE MARTW SIĘ O BEZPIECZEŃSTWO....ODPOCZYWAJ, BAW SIĘ, ZWIEDZAJ, KORZYSTAJ",
+      "id": "zakrecona-ochrona",
+      "image": "sezon1.jpg",
+      "tag": "Rower i hulajnoga",
+      "promo": "−10% z kodem agenta",
+      "title": "Zakręcona Ochrona",
+      "text": "Kompleksowe ubezpieczenie dla właścicieli rowerów (także elektrycznych) i hulajnóg elektrycznych. Chroni sprzęt, Ciebie i Twoje finanse.",
       "points": [
-        "WYSOKA SUMA UBEZPIECZENIA",
-        "NISKIE SKŁADKI"
+        "Uszkodzenie, zniszczenie lub kradzież sprzętu",
+        "OC w trakcie jazdy i NNW",
+        "Assistance medyczny — 12 rodzajów świadczeń, cała Europa",
+        "https://eshop.unilink.pl/lr/MM61931/zakrecona-ochrona-hulajnoga-elektryczna",
+        "https://eshop.unilink.pl/lr/MM61931/zakrecona-ochrona-rower-elektryczny",
+        "https://eshop.unilink.pl/lr/MM61931/zakrecona-ochrona-rower"
       ],
-      "cta": "PODRÓŻE",
-      "link": "#"
+      "cta": "Kup polisę online",
+      "link": "https://eshop.unilink.pl/lr/MM61931/zakrecona-ochrona-hulajnoga-elektryczna"
     }
   ]
 }
