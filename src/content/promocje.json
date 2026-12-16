@@ -47,6 +47,20 @@
       ],
       "cta": "Kup polisę turystyczną",
       "link": "https://eshop.unilink.pl/lr/MM61931/Turystyczne"
+    },
+    {
+      "id": "daleko-od-domu",
+      "image": "promo-mxq1qw6q-nvamzlrf.jpg",
+      "tag": "PODRÓZE",
+      "promo": "-40% z kodem Agenta",
+      "title": "DALEKO OD DOMU",
+      "text": "NIE MARTW SIĘ O BEZPIECZEŃSTWO....ODPOCZYWAJ, BAW SIĘ, ZWIEDZAJ, KORZYSTAJ",
+      "points": [
+        "WYSOKA SUMA UBEZPIECZENIA",
+        "NISKIE SKŁADKI"
+      ],
+      "cta": "PODRÓŻE",
+      "link": "#"
     }
   ]
 }
